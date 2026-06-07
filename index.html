@@ -1,0 +1,2415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#f2f1ec" />
+<title>Espresso Lab©</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f2f1ec;
+    --bg-2: #ebeae5;
+    --paper: #ffffff;
+    --ink: #0a0a0a;
+    --ink-2: #1a1a1a;
+    --muted: #9a9a93;
+    --muted-2: #c8c7c1;
+    --line: #0a0a0a;
+    --line-soft: #d6d5cf;
+    --accent: #ffe800;
+    --acid: #ff5722;
+    --sweet: #00a86b;
+    --bitter: #7c3aed;
+    --ok: #00a86b;
+    --warn: #d97706;
+    --bad: #dc2626;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', 'Helvetica Neue', sans-serif;
+    font-size: 16px;
+    line-height: 1.35;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* ===== TOPBAR ===== */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--bg);
+    border-bottom: 1.5px solid var(--line);
+    padding: 14px 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .brand-mark {
+    width: 14px; height: 14px;
+    background: var(--ink); border-radius: 50%;
+    position: relative;
+  }
+  .brand-mark::after {
+    content: ''; position: absolute;
+    width: 4px; height: 4px;
+    background: var(--accent); border-radius: 50%;
+    top: 5px; left: 5px;
+  }
+  .brand sup { font-size: 9px; margin-left: 2px; }
+  .topbar-nav { display: flex; gap: 14px; align-items: center; }
+  .topbar-nav a {
+    color: var(--ink); text-decoration: none; cursor: pointer;
+  }
+  .topbar-nav a.muted { color: var(--muted); }
+  .topbar-nav a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .ref-pill {
+    border: 1.5px solid var(--ink);
+    padding: 6px 12px;
+    background: var(--paper);
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 600;
+    color: var(--ink);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .ref-pill:hover { background: var(--accent); }
+
+  /* ===== HERO ===== */
+  .hero {
+    border-bottom: 1.5px solid var(--line);
+    padding: 32px 18px 40px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .hero-eyebrow::before { content: '●'; font-size: 8px; }
+  .hero h1 {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(38px, 11vw, 80px);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    margin: 0;
+  }
+  .hero h1 .faded { color: var(--muted-2); }
+  .hero h1 .mark { background: var(--accent); padding: 0 4px; }
+  .hero-sub {
+    display: grid; grid-template-columns: 1fr;
+    gap: 14px;
+    font-size: 14px; line-height: 1.45;
+    color: var(--ink-2);
+  }
+  .hero-sub p { margin: 0; max-width: 360px; }
+  .hero-sub p.muted { color: var(--muted); }
+
+  /* ===== TABS ===== */
+  .tabs-wrap {
+    position: sticky; top: 49px; z-index: 40;
+    background: var(--bg);
+    border-bottom: 1.5px solid var(--line);
+  }
+  .tabs { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0;
+    background: transparent; border: none;
+    border-right: 1.5px solid var(--line);
+    color: var(--ink);
+    padding: 14px 18px;
+    font-size: 11px; font-weight: 600;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    white-space: nowrap;
+    display: flex; align-items: center; gap: 8px;
+    transition: background 0.12s;
+  }
+  .tab .num { color: var(--muted); font-weight: 500; }
+  .tab:hover { background: var(--bg-2); }
+  .tab.active { background: var(--ink); color: var(--bg); }
+  .tab.active .num { color: var(--muted-2); }
+
+  /* ===== PANEL & ROW ===== */
+  .panel { display: none; counter-reset: rowcnt; }
+  .panel.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr;
+    border-bottom: 1.5px solid var(--line);
+    padding: 24px 18px;
+    gap: 16px;
+  }
+  .row-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .row-label::before {
+    content: counter(rowcnt, decimal-leading-zero);
+    counter-increment: rowcnt;
+    color: var(--muted); font-weight: 500;
+  }
+  .row h2 {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(28px, 7vw, 44px);
+    font-weight: 700; line-height: 1;
+    letter-spacing: -0.03em;
+    margin: 0 0 6px;
+  }
+  .row .sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0 0 20px;
+    max-width: 480px;
+  }
+
+  /* ===== READOUT ===== */
+  .readout {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    padding: 28px 22px;
+    display: grid; gap: 18px;
+  }
+  .readout-top {
+    display: flex; justify-content: space-between; gap: 12px;
+  }
+  .readout-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+  .readout-value {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(80px, 22vw, 140px);
+    font-weight: 700;
+    line-height: 0.85;
+    letter-spacing: -0.06em;
+    color: var(--ink);
+    transition: color 0.2s;
+    margin-top: 6px;
+  }
+  .readout-value.warn { color: var(--warn); }
+  .readout-value.bad { color: var(--bad); }
+  .readout-unit {
+    font-size: 0.3em; font-weight: 500;
+    color: var(--muted); margin-left: 4px;
+  }
+  .status-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .status-badge.ok { background: var(--accent); }
+  .status-badge.warn { background: #ffe0b2; border-color: var(--warn); color: var(--warn); }
+  .status-badge.bad { background: #ffcdd2; border-color: var(--bad); color: var(--bad); }
+  .status-badge .pulse {
+    width: 7px; height: 7px;
+    background: currentColor;
+    border-radius: 50%;
+    animation: pulse 1.4s infinite;
+  }
+  @keyframes pulse { 50% { opacity: 0.4; } }
+
+  /* Range bar */
+  .range-bar { position: relative; height: 30px; margin-top: 4px; }
+  .range-track {
+    position: absolute; top: 13px; left: 0; right: 0;
+    height: 4px;
+    background: var(--line-soft);
+    border: 1px solid var(--line);
+  }
+  .range-zone {
+    position: absolute; top: 13px; height: 4px;
+    background: var(--accent);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .range-marker {
+    position: absolute; top: 0;
+    width: 2px; height: 30px;
+    background: var(--ink);
+    transform: translateX(-50%);
+    transition: left 0.2s ease;
+  }
+  .range-marker::before {
+    content: ''; position: absolute;
+    top: -4px; left: -5px;
+    width: 12px; height: 12px;
+    background: var(--ink);
+    transform: rotate(45deg);
+  }
+  .range-scale {
+    display: flex; justify-content: space-between;
+    margin-top: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--muted);
+  }
+
+  .suggestion {
+    background: var(--bg-2);
+    border: 1.5px solid var(--line);
+    padding: 14px 16px;
+    font-size: 13px; line-height: 1.5;
+  }
+  .suggestion .tag {
+    display: inline-block;
+    background: var(--accent);
+    padding: 1px 6px; margin-right: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 600;
+    text-transform: uppercase;
+    border: 1px solid var(--line);
+  }
+  .suggestion strong { font-weight: 700; }
+
+  /* ===== SLIDERS ===== */
+  .sliders {
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    margin-top: 14px;
+  }
+  .slider-row {
+    padding: 16px 18px;
+    border-bottom: 1.5px solid var(--line);
+  }
+  .slider-row:last-child { border-bottom: none; }
+  .slider-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 12px;
+  }
+  .slider-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .slider-label small {
+    color: var(--muted); font-weight: 500;
+    text-transform: none; letter-spacing: 0;
+  }
+  .slider-value {
+    font-family: 'Inter', sans-serif;
+    font-size: 24px; font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .slider-value .unit {
+    font-size: 12px; color: var(--muted);
+    font-weight: 500; margin-left: 2px;
+  }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 6px;
+    background: var(--bg-2);
+    border: 1.5px solid var(--line);
+    outline: none; padding: 0; margin: 0;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 22px; height: 22px;
+    background: var(--ink); border: 1.5px solid var(--ink);
+    cursor: pointer; border-radius: 0;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 22px; height: 22px;
+    background: var(--ink); border: 1.5px solid var(--ink);
+    cursor: pointer; border-radius: 0;
+  }
+  .slider-ticks {
+    display: flex; justify-content: space-between;
+    margin-top: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--muted);
+  }
+
+  /* ===== ACTION BUTTONS ===== */
+  .actions {
+    display: grid; grid-template-columns: 1fr 1fr;
+    border: 1.5px solid var(--line);
+    border-top: none;
+  }
+  .btn {
+    background: var(--paper);
+    border: none;
+    border-right: 1.5px solid var(--line);
+    color: var(--ink);
+    padding: 14px;
+    font-size: 11px; font-weight: 600;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    transition: background 0.12s;
+  }
+  .btn:last-child { border-right: none; }
+  .btn:hover { background: var(--accent); }
+  .btn:active { transform: translate(1px, 1px); }
+  .btn.primary { background: var(--ink); color: var(--bg); }
+  .btn.primary:hover { background: var(--accent); color: var(--ink); }
+
+  /* ===== MODEL BOX ===== */
+  .model-box {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    padding: 20px;
+  }
+  .model-formula {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; line-height: 1.55;
+    background: var(--bg-2);
+    padding: 14px;
+    border: 1.5px solid var(--line);
+    margin: 12px 0;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .model-formula b { background: var(--accent); padding: 1px 3px; }
+  .model-text {
+    font-size: 13px; line-height: 1.55;
+    color: var(--ink-2); margin: 0;
+  }
+  .model-text code {
+    background: var(--bg-2);
+    border: 1px solid var(--line-soft);
+    padding: 1px 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+  .model-text b { font-weight: 700; }
+
+  /* ===== LINKEDIN CARD ===== */
+  .linkedin-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 20px;
+    padding: 18px 20px;
+    background: var(--ink);
+    color: var(--bg);
+    border: 1.5px solid var(--ink);
+    text-decoration: none;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .linkedin-card:hover { background: var(--accent); color: var(--ink); }
+  .linkedin-card:hover .li-icon { background: var(--ink); color: var(--accent); }
+  .li-icon {
+    width: 44px; height: 44px;
+    background: var(--accent);
+    color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Inter', sans-serif;
+    font-weight: 900; font-size: 20px;
+    font-style: italic;
+    border: 1.5px solid var(--bg);
+    flex-shrink: 0;
+  }
+  .li-body { flex: 1; min-width: 0; }
+  .li-name {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800; font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+  .li-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; opacity: 0.7;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-top: 3px;
+  }
+  .li-arrow {
+    font-size: 22px; font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* ===== REFERENCES LIST ===== */
+  .refs-list {
+    display: flex; flex-direction: column;
+    gap: 22px;
+    margin-top: 18px;
+  }
+  .refs-group {
+    border-top: 1.5px solid var(--line);
+    padding-top: 14px;
+  }
+  .refs-group-head {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+    margin-bottom: 10px;
+    padding: 4px 8px;
+    background: var(--accent);
+    display: inline-block;
+  }
+  .ref-item-link {
+    display: grid;
+    grid-template-columns: 32px 1fr 20px;
+    gap: 12px;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--line-soft);
+    text-decoration: none;
+    color: var(--ink);
+    transition: background 0.12s ease, padding 0.12s ease;
+  }
+  .ref-item-link:hover {
+    background: var(--bg-2);
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .ref-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 700;
+    color: var(--ink-3, #9a9a93);
+    padding-top: 2px;
+  }
+  .ref-body { min-width: 0; }
+  .ref-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700; font-size: 14px;
+    letter-spacing: -0.005em;
+    line-height: 1.3;
+  }
+  .ref-desc {
+    font-size: 13px; line-height: 1.45;
+    color: var(--ink-2);
+    margin-top: 4px;
+  }
+  .ref-desc code {
+    background: var(--bg-2);
+    border: 1px solid var(--line-soft);
+    padding: 1px 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+  .ref-arrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px; font-weight: 700;
+    color: var(--ink);
+    padding-top: 2px;
+    opacity: 0.4;
+    transition: opacity 0.12s ease;
+  }
+  .ref-item-link:hover .ref-arrow { opacity: 1; }
+
+  /* ===== MODE TOGGLE ===== */
+  .mode-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1.5px solid var(--ink);
+    margin-bottom: 6px;
+  }
+  .mode-btn {
+    background: var(--paper);
+    border: none;
+    border-right: 1.5px solid var(--ink);
+    padding: 12px 14px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: var(--ink-2);
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .mode-btn:last-child { border-right: none; }
+  .mode-btn:hover { background: var(--bg-2); color: var(--ink); }
+  .mode-btn.active { background: var(--ink); color: var(--bg); }
+  .mode-btn.active small { color: var(--accent); }
+  .mode-btn small {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--ink-3, #9a9a93);
+  }
+  .mode-info {
+    background: var(--bg-2);
+    border: 1.5px solid var(--line);
+    border-left: 4px solid var(--accent);
+    padding: 12px 14px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    margin-bottom: 18px;
+  }
+  .mode-info b { color: var(--ink); }
+
+  /* ===== CALIBRATED CONFIG ===== */
+  .calib-config {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    padding: 16px;
+    margin-bottom: 18px;
+    display: none;
+  }
+  .calib-config.show { display: block; }
+  .calib-config-head {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 12px;
+    padding: 4px 8px;
+    background: var(--accent);
+    display: inline-block;
+  }
+  .calib-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .calib-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .calib-field.full { grid-column: 1 / -1; }
+  .calib-field label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-2);
+  }
+  .calib-field input {
+    border: 1.5px solid var(--line);
+    background: var(--bg);
+    padding: 8px 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+  }
+  .calib-field input:focus { border-color: var(--ink); }
+  .calib-hint {
+    font-size: 11.5px;
+    color: var(--ink-2);
+    margin-top: 10px;
+    line-height: 1.4;
+  }
+  .calib-hint code {
+    background: var(--bg-2);
+    border: 1px solid var(--line-soft);
+    padding: 1px 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+
+  /* ===== CHART ===== */
+  .peak-badge {
+    margin-top: 14px;
+    border: 1.5px solid var(--line);
+    background: var(--bg-2);
+    padding: 10px 14px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--ink);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .peak-badge.in   { border-left: 4px solid #00a86b; }
+  .peak-badge.out  { border-left: 4px solid #ff5722; }
+  .peak-badge .pb-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 7px;
+    border: 1.5px solid currentColor;
+  }
+  .peak-badge.in  .pb-tag { color: #00a86b; }
+  .peak-badge.out .pb-tag { color: #ff5722; }
+  .peak-badge b { color: var(--ink); }
+
+  /* ===== CHART LAYOUT WITH DIDACTIC SIDEBAR ===== */
+  .chart-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  @media (min-width: 960px) {
+    .chart-layout {
+      grid-template-columns: 1fr 280px;
+      gap: 22px;
+    }
+  }
+  .chart-main { min-width: 0; }
+  .chart-notes {
+    border: 1.5px solid var(--line);
+    background: var(--bg-2);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .cn-head {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+    padding: 5px 9px;
+    background: var(--ink);
+    color: var(--bg);
+    display: inline-block;
+    align-self: flex-start;
+  }
+  .cn-block {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .cn-block:first-of-type { border-top: none; padding-top: 0; }
+  .cn-block.accent {
+    background: var(--accent);
+    border: 1.5px solid var(--ink);
+    border-top: 1.5px solid var(--ink);
+    padding: 12px;
+    margin-top: 4px;
+  }
+  .cn-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    padding-top: 2px;
+  }
+  .cn-block.accent .cn-num {
+    font-size: 14px;
+    line-height: 1;
+  }
+  .cn-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: -0.005em;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+  .cn-text {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .cn-block.accent .cn-text { color: var(--ink); }
+  .chart-box {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    padding: 18px;
+    margin-top: 14px;
+  }
+  .chart-wrap { position: relative; height: 460px; }
+  .chart-legend {
+    display: flex; gap: 18px;
+    margin-top: 14px; flex-wrap: wrap;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.06em; font-weight: 600;
+  }
+  .chart-legend span { display: flex; align-items: center; }
+  .chart-legend .dot-l {
+    display: inline-block;
+    width: 12px; height: 12px;
+    margin-right: 6px;
+    border: 1.5px solid var(--line);
+  }
+
+  /* ===== SELECTORS ===== */
+  .selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    margin-bottom: 14px;
+  }
+  .selector.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .selector.cols-4 { grid-template-columns: repeat(2, 1fr); }
+  .selector-btn {
+    background: var(--paper); border: none;
+    border-right: 1.5px solid var(--line);
+    color: var(--ink);
+    padding: 12px 10px;
+    font-size: 11px; font-weight: 600;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    transition: background 0.1s;
+  }
+  .selector-btn:last-child { border-right: none; }
+  .selector.cols-4 .selector-btn:nth-child(2n) { border-right: none; }
+  .selector.cols-4 .selector-btn:nth-child(1),
+  .selector.cols-4 .selector-btn:nth-child(2) { border-bottom: 1.5px solid var(--line); }
+  .selector-btn:hover { background: var(--bg-2); }
+  .selector-btn.active { background: var(--ink); color: var(--bg); }
+
+  .selector-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin: 18px 0 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .selector-label::before { content: '→'; color: var(--muted); }
+
+  .info-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px;
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin: 4px 6px 4px 0;
+  }
+  .info-tag.documented { background: var(--accent); }
+  .info-tag.estimate { background: var(--paper); color: var(--muted); }
+  .info-tag.estimate::before { content: '~ '; }
+  .info-tag.documented::before { content: '✓ '; }
+
+  /* ===== ORIGIN INFO CARD ===== */
+  .origin-card {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    margin-bottom: 14px;
+    display: none;
+  }
+  .origin-card.show { display: block; animation: fadeIn 0.25s ease; }
+  .origin-card-head {
+    padding: 14px 16px;
+    border-bottom: 1.5px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--accent);
+  }
+  .origin-card-head h3 {
+    font-family: 'Inter', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0;
+    line-height: 1.1;
+  }
+  .origin-card-head .region {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    margin-top: 4px;
+  }
+  .origin-card-head .alt {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--ink);
+    color: var(--bg);
+    padding: 4px 8px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .origin-card-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .origin-card-cell {
+    padding: 12px 16px;
+    border-right: 1px solid var(--line-soft);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .origin-card-cell:nth-child(2n) { border-right: none; }
+  .origin-card-cell:nth-last-child(-n+2) { border-bottom: none; }
+  .origin-card-cell .k {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .origin-card-cell .v {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .origin-card-cell.full {
+    grid-column: 1 / -1;
+    border-right: none;
+  }
+  .origin-card-cell.full .v {
+    font-weight: 500;
+    color: var(--ink-2);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .origin-card-cell.full .v em {
+    font-style: normal;
+    background: var(--bg-2);
+    padding: 1px 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+
+  /* ===== CALIBRATOR ===== */
+  .calib-input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+  }
+  .calib-input-row input {
+    background: var(--paper); border: none;
+    border-right: 1.5px solid var(--line);
+    color: var(--ink);
+    padding: 16px 14px;
+    font-size: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    outline: none; width: 100%;
+  }
+  .calib-input-row input::placeholder {
+    color: var(--muted);
+    text-transform: uppercase;
+    font-size: 11px; letter-spacing: 0.06em;
+  }
+  .calib-input-row input:focus { background: var(--accent); }
+  .calib-add-btn {
+    background: var(--ink); color: var(--bg);
+    border: none;
+    padding: 0 22px;
+    font-size: 22px; font-weight: 700;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+  }
+  .calib-add-btn:hover { background: var(--accent); color: var(--ink); }
+
+  .calib-table {
+    width: 100%; border-collapse: collapse;
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-top: none;
+  }
+  .calib-table th, .calib-table td {
+    padding: 10px 12px; text-align: left;
+    border-bottom: 1px solid var(--line-soft);
+    border-right: 1px solid var(--line-soft);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+  .calib-table th:last-child, .calib-table td:last-child { border-right: none; }
+  .calib-table tr:last-child td { border-bottom: none; }
+  .calib-table th {
+    color: var(--muted);
+    font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.08em; font-weight: 600;
+    background: var(--bg-2);
+    border-bottom: 1.5px solid var(--line);
+  }
+  .calib-table .del {
+    color: var(--muted); cursor: pointer;
+    background: none; border: none;
+    font-size: 18px; line-height: 1;
+    padding: 2px 8px;
+    font-family: 'Inter', sans-serif;
+  }
+  .calib-table .del:hover { color: var(--bad); }
+
+  .formula-box {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    padding: 18px;
+    margin-top: 14px;
+  }
+  .formula-box .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--muted);
+    margin-bottom: 10px; font-weight: 600;
+  }
+  .formula-box .formula {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px; font-weight: 600;
+    background: var(--accent);
+    border: 1.5px solid var(--line);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .formula-box .interp {
+    font-size: 13px; line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  /* ===== LOOP DIAGRAM ===== */
+  .loop-svg {
+    width: 100%; height: auto;
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+  }
+
+  /* ===== HARDWARE ===== */
+  .hw-list {
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    margin-top: 14px;
+  }
+  .hw-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line-soft);
+    gap: 12px;
+  }
+  .hw-item:last-child { border-bottom: none; }
+  .hw-name { font-size: 13px; font-weight: 500; }
+  .hw-name b { font-weight: 700; }
+  .hw-name small {
+    display: block;
+    color: var(--muted); font-size: 11px;
+    margin-top: 2px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .hw-cost {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; font-weight: 700;
+    background: var(--accent);
+    padding: 4px 8px;
+    border: 1.5px solid var(--line);
+    flex-shrink: 0;
+  }
+  .hw-total {
+    display: flex; justify-content: space-between;
+    padding: 16px 18px;
+    background: var(--ink); color: var(--bg);
+    border: 1.5px solid var(--line);
+    border-top: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700; font-size: 13px;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .hw-total .total-amount {
+    background: var(--accent); color: var(--ink);
+    padding: 2px 8px;
+    border: 1.5px solid var(--accent);
+  }
+
+  /* ===== FACTORIAL ===== */
+  .factorial-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    margin-top: 12px;
+  }
+  .factorial-cell {
+    aspect-ratio: 1;
+    border-right: 1px solid var(--line-soft);
+    border-bottom: 1px solid var(--line-soft);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--muted);
+    background: var(--paper);
+  }
+  .factorial-cell:nth-child(5n) { border-right: none; }
+  .factorial-cell.filled {
+    background: var(--accent);
+    color: var(--ink); font-weight: 700;
+  }
+  .factorial-legend {
+    display: flex; justify-content: space-between;
+    margin-top: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--muted);
+  }
+
+  /* ===== TWO COL ===== */
+  .two-col {
+    display: grid; grid-template-columns: 1fr 1fr;
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    margin-top: 14px;
+  }
+  .two-col-cell {
+    padding: 16px;
+    border-right: 1.5px solid var(--line);
+  }
+  .two-col-cell:last-child { border-right: none; }
+  .two-col-cell .head {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--muted);
+    margin-bottom: 10px; font-weight: 600;
+  }
+  .two-col-cell.accent { background: var(--accent); }
+  .two-col-cell.accent .head { color: var(--ink); }
+  .two-col-cell ul {
+    margin: 0; padding: 0; list-style: none;
+    font-size: 13px; line-height: 1.7;
+  }
+  .two-col-cell ul li::before {
+    content: '→ ';
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+
+  /* ===== MODAL ===== */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(10,10,10,0.4);
+    z-index: 100;
+    display: none;
+    align-items: flex-end; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
+  .modal {
+    background: var(--bg);
+    border-top: 1.5px solid var(--line);
+    border-left: 1.5px solid var(--line);
+    border-right: 1.5px solid var(--line);
+    padding: 28px 22px 36px;
+    width: 100%; max-width: 640px;
+    max-height: 80vh; overflow-y: auto;
+    animation: slideUp 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 22px; gap: 12px;
+  }
+  .modal h2 {
+    font-family: 'Inter', sans-serif;
+    font-size: 28px; font-weight: 700;
+    letter-spacing: -0.03em;
+    margin: 0; line-height: 1;
+  }
+  .modal-sub {
+    color: var(--muted);
+    font-size: 12px; margin-top: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .modal-close {
+    background: var(--ink); color: var(--bg);
+    border: none;
+    width: 28px; height: 28px;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: inherit;
+    flex-shrink: 0;
+  }
+  .ref-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+  }
+  .ref-item {
+    padding: 18px 16px;
+    border-right: 1.5px solid var(--line);
+    border-bottom: 1.5px solid var(--line);
+  }
+  .ref-item:nth-child(2n) { border-right: none; }
+  .ref-item:nth-last-child(-n+2) { border-bottom: none; }
+  .ref-item .lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; text-transform: uppercase;
+    color: var(--muted); letter-spacing: 0.08em;
+    margin-bottom: 8px; font-weight: 600;
+  }
+  .ref-item .val {
+    font-family: 'Inter', sans-serif;
+    font-size: 36px; font-weight: 700;
+    letter-spacing: -0.03em; line-height: 0.9;
+  }
+  .ref-item .val small {
+    font-size: 14px; color: var(--muted);
+    font-weight: 500; margin-left: 3px;
+  }
+  .ref-item.accent { background: var(--accent); }
+
+  /* ===== FOOTER ===== */
+  .footer-bar {
+    border-top: 1.5px solid var(--line);
+    background: var(--bg);
+    padding: 18px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--muted);
+    flex-wrap: wrap; gap: 12px;
+  }
+  .footer-bar a { color: var(--ink); text-decoration: none; cursor: pointer; }
+  .footer-bar a:hover { text-decoration: underline; }
+
+  /* ===== DESKTOP ===== */
+  @media (min-width: 720px) {
+    .topbar { padding: 16px 28px; font-size: 13px; }
+    .topbar-nav { gap: 22px; }
+    .hero {
+      padding: 60px 28px 80px;
+      gap: 32px;
+    }
+    .hero-sub {
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px;
+    }
+    .tabs-wrap { top: 53px; }
+    .tab { padding: 16px 22px; }
+    .row {
+      grid-template-columns: 180px 1fr;
+      padding: 40px 28px;
+      gap: 32px;
+    }
+    .selector.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .selector.cols-4 .selector-btn:nth-child(1),
+    .selector.cols-4 .selector-btn:nth-child(2) { border-bottom: none; }
+    .selector.cols-4 .selector-btn:nth-child(2n) { border-right: 1.5px solid var(--line); }
+    .selector.cols-4 .selector-btn:last-child { border-right: none; }
+  }
+  @media (min-width: 1024px) {
+    .hero h1 { font-size: 96px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark"></span>
+    Espresso Lab<sup>©</sup>
+  </div>
+  <nav class="topbar-nav">
+    <a class="muted" onclick="document.querySelector('[data-tab=about]').click()">Autor</a>
+    <a onclick="openModal()">Ref</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">CALIBRATION / V1.0 / 2026</div>
+  <h1>
+    Espresso<br>
+    como <span class="mark">ciencia</span>,<br>
+    <span class="faded">no como suerte.</span>
+  </h1>
+  <div class="hero-sub">
+    <p>Predictor multivariable de tiempo de extracción con coeficientes calibrables por máquina.</p>
+    <p class="muted">Curvas de sabor (ácido → dulce → amargo) deformables por tueste y origen.</p>
+    <p class="muted">Guía para automatizar el loop con sensores de presión, temperatura y peso.</p>
+  </div>
+</section>
+
+<!-- TABS -->
+<div class="tabs-wrap">
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="predictor"><span class="num">01</span>Predictor</button>
+    <button class="tab" data-tab="flavors"><span class="num">02</span>Sabores</button>
+    <button class="tab" data-tab="calibrator"><span class="num">03</span>Calibrador</button>
+    <button class="tab" data-tab="about"><span class="num">04</span>Autor</button>
+  </div>
+</div>
+
+<!-- ============== PREDICTOR ============== -->
+<section class="panel active" id="panel-predictor">
+
+  <div class="row">
+    <div class="row-label">Output</div>
+    <div>
+      <h2>Tiempo predicho</h2>
+      <p class="sub">Modelo lineal con coeficientes SCA genéricos. Calíbralo a tu máquina en la pestaña 03.</p>
+
+      <div class="readout">
+        <div class="readout-top">
+          <div class="readout-label">[T] segundos</div>
+        </div>
+        <div>
+          <span class="readout-value" id="timeValue">28.5</span><span class="readout-unit">s</span>
+        </div>
+        <div class="status-row">
+          <div id="statusBadge" class="status-badge ok">
+            <span class="pulse"></span>
+            <span id="statusText">En rango óptimo</span>
+          </div>
+          <div class="readout-label">target: 25 – 32s</div>
+        </div>
+        <div class="range-bar">
+          <div class="range-track"></div>
+          <div class="range-zone" style="left: 50%; right: 36%;"></div>
+          <div class="range-marker" id="rangeMarker" style="left: 57%;"></div>
+        </div>
+        <div class="range-scale">
+          <span>0</span><span>15</span><span>25</span><span>32</span><span>50</span>
+        </div>
+        <div class="suggestion" id="suggestion">
+          <span class="tag">tip</span><strong>Configuración dentro del rango.</strong> Prueba el shot tal cual.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="row-label">Inputs</div>
+    <div>
+      <h2>Variables</h2>
+      <p class="sub">Mueve los sliders para ver el efecto en tiempo real sobre el tiempo de extracción.</p>
+
+      <div class="mode-toggle" role="tablist">
+        <button class="mode-btn active" data-mode="quick" type="button">
+          Rápido
+          <small>escala 1–10 genérica</small>
+        </button>
+        <button class="mode-btn" data-mode="calib" type="button">
+          Calibrado
+          <small>la escala de tu molino</small>
+        </button>
+      </div>
+
+      <div class="mode-info" id="modeInfo">
+        <b>Modo Rápido:</b> la molienda va de 1 (fino) a 10 (grueso) como escala genérica. Sirve para entender el modelo, no para predecir con tu molino exacto.
+      </div>
+
+      <div class="calib-config" id="calibConfig">
+        <div class="calib-config-head">Mi molino</div>
+        <div class="calib-fields">
+          <div class="calib-field full">
+            <label for="calibName">Nombre del molino</label>
+            <input type="text" id="calibName" placeholder="ej: Niche Zero, DF64, 1Zpresso JX" />
+          </div>
+          <div class="calib-field">
+            <label for="calibUnit">Unidad</label>
+            <input type="text" id="calibUnit" placeholder="clicks, números, vueltas" />
+          </div>
+          <div class="calib-field">
+            <label for="calibStep">Paso (incremento)</label>
+            <input type="number" id="calibStep" step="0.1" min="0.1" placeholder="1" />
+          </div>
+          <div class="calib-field">
+            <label for="calibMin">Mín (más fino)</label>
+            <input type="number" id="calibMin" step="0.1" placeholder="0" />
+          </div>
+          <div class="calib-field">
+            <label for="calibMax">Máx (más grueso)</label>
+            <input type="number" id="calibMax" step="0.1" placeholder="80" />
+          </div>
+        </div>
+        <p class="calib-hint">
+          → Para espresso, casi todo molino opera en el <b>tercio inferior</b> de su rango. Si tu 1Zpresso es <code>0–80</code>, espresso vive entre <code>30–55</code> clicks. La conversión a la fórmula es automática (normalizamos a 1–10 internamente).
+        </p>
+      </div>
+
+      <div class="sliders">
+        <div class="slider-row">
+          <div class="slider-head">
+            <span class="slider-label">Molienda <small>↓ = más fino</small></span>
+            <span class="slider-value"><span id="grindV">5.0</span><span class="unit" id="grindUnit">/10</span></span>
+          </div>
+          <input type="range" id="grind" min="1" max="10" step="0.1" value="5" />
+          <div class="slider-ticks" id="grindTicks"><span>1 fino</span><span>5</span><span>10 grueso</span></div>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <span class="slider-label">Dosis</span>
+            <span class="slider-value"><span id="doseV">18.0</span><span class="unit">g</span></span>
+          </div>
+          <input type="range" id="dose" min="14" max="22" step="0.1" value="18" />
+          <div class="slider-ticks"><span>14</span><span>18</span><span>22</span></div>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <span class="slider-label">Presión</span>
+            <span class="slider-value"><span id="pressV">9.0</span><span class="unit">bar</span></span>
+          </div>
+          <input type="range" id="press" min="6" max="12" step="0.1" value="9" />
+          <div class="slider-ticks"><span>6</span><span>9</span><span>12</span></div>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <span class="slider-label">Temperatura</span>
+            <span class="slider-value"><span id="tempV">93</span><span class="unit">°C</span></span>
+          </div>
+          <input type="range" id="temp" min="88" max="98" step="0.5" value="93" />
+          <div class="slider-ticks"><span>88</span><span>93</span><span>98</span></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" onclick="resetSCA()">↺ Reset SCA</button>
+        <button class="btn primary" onclick="document.querySelector('[data-tab=flavors]').click()">Ver sabores →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="row-label">Model</div>
+    <div>
+      <h2>El modelo</h2>
+      <p class="sub">Regresión lineal multivariable. Aproximación de la Ley de Darcy en rango operativo.</p>
+      <div class="model-box">
+        <div class="model-formula">Tiempo = 60 <b>− 4.5·Molienda</b> + 1.2·Dosis − 1.8·Presión − 0.4·(Temp−93)</div>
+        <p class="model-text">
+          La molienda es la variable de mayor impacto <b>(β₁ = −4.5 s/división)</b>. La física real (Ley de Darcy: <code>k ≈ d²/180</code>) implica que el tiempo varía con <code>1/d²</code>, pero en rango operativo la aproximación lineal tiene error &lt; 2s. Estos coeficientes son genéricos — usa el <b>Calibrador (03)</b> para ajustarlos a tu molino.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== FLAVORS ============== -->
+<section class="panel" id="panel-flavors">
+
+  <div class="row">
+    <div class="row-label">Curvas</div>
+    <div>
+      <h2>Sabores en extracción</h2>
+      <p class="sub">Orden documentado: ácido → dulce → amargo (Illy &amp; Viani, 2005; Petracco, 2001). Perfiles de origen según ICAFE y fichas públicas de los productores.</p>
+
+      <div class="selector-label">Tipo de tueste</div>
+      <div class="selector" id="roastSel">
+        <button class="selector-btn" data-roast="light">Claro</button>
+        <button class="selector-btn active" data-roast="medium">Medio</button>
+        <button class="selector-btn" data-roast="dark">Oscuro</button>
+      </div>
+
+      <div class="selector-label">Origen — Costa Rica · Arábicos de especialidad</div>
+      <div class="selector cols-4" id="originSel">
+        <button class="selector-btn active" data-origin="none">— Ninguno</button>
+        <button class="selector-btn" data-origin="tarrazu">Tarrazú · Don Cayito</button>
+        <button class="selector-btn" data-origin="lasLajas">Sabanilla · Las Lajas</button>
+        <button class="selector-btn" data-origin="sonora">Naranjo · Sonora</button>
+      </div>
+
+      <div class="origin-card" id="originCard">
+        <div class="origin-card-head">
+          <div>
+            <h3 id="ocName">—</h3>
+            <div class="region" id="ocRegion">—</div>
+          </div>
+          <div class="alt" id="ocAlt">—</div>
+        </div>
+        <div class="origin-card-body">
+          <div class="origin-card-cell">
+            <div class="k">Variedad</div>
+            <div class="v" id="ocVariety">—</div>
+          </div>
+          <div class="origin-card-cell">
+            <div class="k">Proceso</div>
+            <div class="v" id="ocProcess">—</div>
+          </div>
+          <div class="origin-card-cell">
+            <div class="k">Productor</div>
+            <div class="v" id="ocProducer">—</div>
+          </div>
+          <div class="origin-card-cell">
+            <div class="k">Microregión</div>
+            <div class="v" id="ocMicro">—</div>
+          </div>
+          <div class="origin-card-cell full">
+            <div class="k">Perfil documentado</div>
+            <div class="v" id="ocProfile">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-layout">
+          <div class="chart-main">
+            <div class="chart-wrap">
+              <canvas id="flavorChart"></canvas>
+            </div>
+            <div class="chart-legend">
+              <span><span class="dot-l" style="background:var(--acid)"></span>Ácidos</span>
+              <span><span class="dot-l" style="background:var(--sweet)"></span>Dulzor</span>
+              <span><span class="dot-l" style="background:var(--bitter)"></span>Amargor</span>
+            </div>
+          </div>
+          <aside class="chart-notes" aria-label="Guía de interpretación">
+            <div class="cn-head">Cómo leer este gráfico</div>
+
+            <div class="cn-block">
+              <div class="cn-num">01</div>
+              <div class="cn-body">
+                <div class="cn-title">Tres curvas, tres familias</div>
+                <div class="cn-text">Los <b style="color:var(--acid)">ácidos</b> son los más solubles y salen primero. El <b style="color:var(--sweet)">dulzor</b> es de extracción media — ahí está el equilibrio. Los <b style="color:var(--bitter)">amargos</b> son los últimos en disolverse.</div>
+              </div>
+            </div>
+
+            <div class="cn-block">
+              <div class="cn-num">02</div>
+              <div class="cn-body">
+                <div class="cn-title">La franja amarilla = 25–32s SCA</div>
+                <div class="cn-text">Es el rango “seguro” para tueste medio. <b>No es ley</b>: cada tueste tiene su propio sweet spot. La linea verde marca el peak real del dulzor de tu configuración.</div>
+              </div>
+            </div>
+
+            <div class="cn-block">
+              <div class="cn-num">03</div>
+              <div class="cn-body">
+                <div class="cn-title">El cruce define el sabor</div>
+                <div class="cn-text">Donde corten el shot manda. Antes del peak → <b>agrio</b>. En el peak → <b>balanceado</b>. Después del peak → <b>amargo</b>. Tu paladar gana siempre sobre el cronómetro.</div>
+              </div>
+            </div>
+
+            <div class="cn-block">
+              <div class="cn-num">04</div>
+              <div class="cn-body">
+                <div class="cn-title">Por qué el oscuro “se adelanta”</div>
+                <div class="cn-text">El tueste oscuro está más pre-degradado: las celdas están rotas y los sólidos salen más rápido. Por eso su peak cae en ~22s y no en 27s.</div>
+              </div>
+            </div>
+
+            <div class="cn-block accent">
+              <div class="cn-num">★</div>
+              <div class="cn-body">
+                <div class="cn-title">Regla de oro</div>
+                <div class="cn-text">Si el peak verde queda <b>antes</b> de la franja amarilla: cortá más temprano. Si queda <b>después</b>: extendé el shot o molé más fino.</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+        <div class="peak-badge" id="peakBadge"></div>
+      </div>
+
+      <div style="margin-top:16px">
+        <span class="info-tag documented">Documentado</span>
+        <span class="info-tag estimate">Estimación</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="row-label">Why 25–32s</div>
+    <div>
+      <h2>La ventana</h2>
+      <p class="sub">Por qué el estándar SCA define ese rango y no otro.</p>
+      <div class="model-box">
+        <p class="model-text">
+          Es la ventana donde los <b>tres sabores coexisten</b> en proporción razonable. <b>Antes de 25s</b> domina la acidez (los azúcares y compuestos amargos aún no se extraen lo suficiente). <b>Después de 32s</b> el amargor crece desproporcionadamente (polifenoles y cafeína de baja solubilidad). El <b>pico de dulzor relativo</b> ocurre típicamente en la transición 25–28s para tueste medio estándar.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== CALIBRATOR ============== -->
+<section class="panel" id="panel-calibrator">
+
+  <div class="row">
+    <div class="row-label">Input</div>
+    <div>
+      <h2>Calibrador de molino</h2>
+      <p class="sub">Ingresa shots reales variando sólo la molienda. Con 3+ puntos obtienes tu fórmula personal.</p>
+      <p class="sub" id="calibScaleNote" style="margin-top:-8px">Escala actual: <b>1–10 genérica</b> — cambia a “Calibrado” en el Predictor para usar tu molino.</p>
+
+      <div class="calib-input-row">
+        <input type="number" id="calGrind" placeholder="Molienda" step="0.1" min="1" max="10" />
+        <input type="number" id="calTime" placeholder="Tiempo (s)" step="0.1" min="5" max="60" />
+        <button class="calib-add-btn" onclick="addCalibShot()">+</button>
+      </div>
+
+      <table class="calib-table">
+        <thead>
+          <tr><th>#</th><th>Molienda</th><th>Tiempo</th><th></th></tr>
+        </thead>
+        <tbody id="calibBody">
+          <tr><td colspan="4" style="text-align:center; color:var(--muted); padding:24px; font-family:Inter">Sin datos. Agrega tu primer shot.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="actions">
+        <button class="btn" onclick="loadDemoCalib()">▤ Datos demo</button>
+        <button class="btn" onclick="clearCalib()">× Limpiar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="row" id="calibResultCard" style="display:none">
+    <div class="row-label">Output</div>
+    <div>
+      <h2>Modelo calibrado</h2>
+      <p class="sub">Regresión lineal sobre tus shots. Reemplaza al modelo genérico para tu máquina.</p>
+      <div class="chart-box">
+        <div class="chart-wrap" style="height:260px">
+          <canvas id="calibChart"></canvas>
+        </div>
+      </div>
+      <div class="formula-box">
+        <div class="label">Fórmula calibrada</div>
+        <div class="formula" id="formulaText">—</div>
+        <div class="interp" id="formulaInterp">—</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== AUTO ============== -->
+<!-- ============== ABOUT ============== -->
+<section class="panel" id="panel-about">
+
+  <div class="row">
+    <div class="row-label">Hola</div>
+    <div>
+      <h2>Quién hizo esto<br>y por qué.</h2>
+      <p class="sub">Un experimento personal de un analista de datos al que le gusta el café.</p>
+
+      <div class="model-box" style="font-size:15px; line-height:1.55">
+        <p style="margin:0 0 14px">
+          Hola, mi nombre es <b>Gerald Peña Mejía</b>, Analista de Datos de profesión y fanático del café.
+        </p>
+        <p style="margin:0">
+          Al aprender sobre el espresso y conocer las variables que hacen increíble esta bebida, me di cuenta que podía dibujarse en una función que ayude a los principiantes a conseguir mejor ese punto ideal.
+        </p>
+      </div>
+
+      <a class="linkedin-card" id="linkedinCard" href="https://www.linkedin.com/in/geraldjpm" target="_blank" rel="noopener noreferrer">
+        <div class="li-icon">in</div>
+        <div class="li-body">
+          <div class="li-name">Gerald Peña Mejía</div>
+          <div class="li-sub">Connect on LinkedIn →</div>
+        </div>
+        <div class="li-arrow">↗</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="row-label">Refs</div>
+    <div>
+      <h2>Bibliografía<br>y referencias</h2>
+      <p class="sub">Todo lo que aparece en esta app sale de aquí. Links externos para profundizar.</p>
+
+      <div class="refs-list">
+
+        <div class="refs-group">
+          <div class="refs-group-head">Ciencia del espresso</div>
+          <a class="ref-item-link" href="https://link.springer.com/book/10.1007/b138415" target="_blank" rel="noopener noreferrer">
+            <div class="ref-num">01</div>
+            <div class="ref-body">
+              <div class="ref-title">Illy, A. &amp; Viani, R. (2005)</div>
+              <div class="ref-desc"><i>Espresso Coffee: The Science of Quality</i>. Academic Press, 2nd ed. — Referencia del orden ácido→dulce→amargo y de la solubilidad de compuestos.</div>
+            </div>
+            <div class="ref-arrow">↗</div>
+          </a>
+          <a class="ref-item-link" href="https://www.sciencedirect.com/topics/biochemistry-genetics-and-molecular-biology/coffee-extraction" target="_blank" rel="noopener noreferrer">
+            <div class="ref-num">02</div>
+            <div class="ref-body">
+              <div class="ref-title">Petracco, M. (2001)</div>
+              <div class="ref-desc">Capítulo sobre extracción del espresso — Solubilidad diferencial y cinética de extracción.</div>
+            </div>
+            <div class="ref-arrow">↗</div>
+          </a>
+          <a class="ref-item-link" href="https://www.coffeead2050.com/post/the-darcy-equation-the-key-to-espresso-extraction" target="_blank" rel="noopener noreferrer">
+            <div class="ref-num">03</div>
+            <div class="ref-body">
+              <div class="ref-title">Ley de Darcy aplicada al espresso</div>
+              <div class="ref-desc">Modelo de flujo en lecho poroso: <code>k ≈ d²/180</code>. Base física del coeficiente de molienda.</div>
+            </div>
+            <div class="ref-arrow">↗</div>
+          </a>
+        </div>
+
+        <div class="refs-group">
+          <div class="refs-group-head">Estándares</div>
+          <a class="ref-item-link" href="https://sca.coffee/research" target="_blank" rel="noopener noreferrer">
+            <div class="ref-num">04</div>
+            <div class="ref-body">
+              <div class="ref-title">Specialty Coffee Association (SCA)</div>
+              <div class="ref-desc">Estándar SCA del espresso: 18g input, 36g output, 25–32s, 9 bar, 93°C. Sistema de puntuación SCA cup score.</div>
+            </div>
+            <div class="ref-arrow">↗</div>
+          </a>
+          <a class="ref-item-link" href="https://www.icafe.cr/" target="_blank" rel="noopener noreferrer">
+            <div class="ref-num">05</div>
+            <div class="ref-body">
+              <div class="ref-title">ICAFE — Instituto del Café de Costa Rica</div>
+              <div class="ref-desc">Microregiones cafetaleras oficiales, perfiles sensoriales por zona, datos de altitud y producción.</div>
+            </div>
+            <div class="ref-arrow">↗</div>
+          </a>
+          <a class="ref-item-link" href="https://allianceforcoffeeexcellence.org/cup-of-excellence/" target="_blank" rel="noopener noreferrer">
+            <div class="ref-num">06</div>
+            <div class="ref-body">
+              <div class="ref-title">Cup of Excellence — Costa Rica</div>
+              <div class="ref-desc">Resultados históricos de competencia. Don Cayito, Las Lajas y Hacienda Sonora aparecen recurrentemente.</div>
+            </div>
+            <div class="ref-arrow">↗</div>
+          </a>
+        </div>
+
+        <div class="refs-group">
+          <div class="refs-group-head">Fincas costarricenses citadas</div>
+          <a class="ref-item-link" href="https://www.cafeloslajas.com/" target="_blank" rel="noopener noreferrer">
+            <div class="ref-num">07</div>
+            <div class="ref-body">
+              <div class="ref-title">Café Las Lajas — Sabanilla de Alajuela</div>
+              <div class="ref-desc">Francisca &amp; Óscar Chacón. Pioneros documentados del proceso natural en Costa Rica desde 2008.</div>
+            </div>
+            <div class="ref-arrow">↗</div>
+          </a>
+          <a class="ref-item-link" href="https://www.haciendasonora.com/" target="_blank" rel="noopener noreferrer">
+            <div class="ref-num">08</div>
+            <div class="ref-body">
+              <div class="ref-title">Hacienda Sonora — Naranjo, West Valley</div>
+              <div class="ref-desc">Familia Guardia. Finca con energía de biomasa propia, especialista en Villa Sarchí y procesos honey.</div>
+            </div>
+            <div class="ref-arrow">↗</div>
+          </a>
+          <a class="ref-item-link" href="https://www.cafedoncayito.com/" target="_blank" rel="noopener noreferrer">
+            <div class="ref-num">09</div>
+            <div class="ref-body">
+              <div class="ref-title">Café Don Cayito — Tarrazú</div>
+              <div class="ref-desc">Cayito Vargas, Beneficio San Diego. Caturra lavado de alta altitud (1700–1900m), múltiples reconocimientos.</div>
+            </div>
+            <div class="ref-arrow">↗</div>
+          </a>
+        </div>
+
+        <div class="refs-group">
+          <div class="refs-group-head">Lecturas complementarias</div>
+          <a class="ref-item-link" href="https://www.baristahustle.com/blog/category/espresso/" target="_blank" rel="noopener noreferrer">
+            <div class="ref-num">10</div>
+            <div class="ref-body">
+              <div class="ref-title">Barista Hustle — blog de espresso</div>
+              <div class="ref-desc">Matt Perger · artículos prácticos sobre molienda, dosis, EY (extraction yield) y TDS.</div>
+            </div>
+            <div class="ref-arrow">↗</div>
+          </a>
+          <a class="ref-item-link" href="https://www.home-barista.com/" target="_blank" rel="noopener noreferrer">
+            <div class="ref-num">11</div>
+            <div class="ref-body">
+              <div class="ref-title">Home Barista — foro de referencia</div>
+              <div class="ref-desc">Discusiones técnicas sobre calibración de molinos, presión y temperatura.</div>
+            </div>
+            <div class="ref-arrow">↗</div>
+          </a>
+          <a class="ref-item-link" href="https://decentespresso.com/manual" target="_blank" rel="noopener noreferrer">
+            <div class="ref-num">12</div>
+            <div class="ref-body">
+              <div class="ref-title">Decent Espresso — manuales y datos</div>
+              <div class="ref-desc">Documentación abierta de máquina con perfiles de presión y datalogging — inspiración del enfoque cuantitativo.</div>
+            </div>
+            <div class="ref-arrow">↗</div>
+          </a>
+        </div>
+
+      </div>
+
+      <p class="sub" style="margin-top:20px">
+        ¿Encontraste algo mal? Esto es un experimento personal, no un paper. Escribime por LinkedIn.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer-bar">
+  <span>Espresso Lab© / Gerald Peña</span>
+  <span><a onclick="openModal()">→ Referencia rápida</a></span>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal" onclick="closeModalIfBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <h2>Referencia rápida</h2>
+        <div class="modal-sub">Estándar SCA · Punto de partida</div>
+      </div>
+      <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">×</button>
+    </div>
+    <div class="ref-grid">
+      <div class="ref-item accent"><div class="lbl">Input</div><div class="val">18<small>g</small></div></div>
+      <div class="ref-item accent"><div class="lbl">Output</div><div class="val">36<small>g</small></div></div>
+      <div class="ref-item"><div class="lbl">Ratio</div><div class="val">1:2</div></div>
+      <div class="ref-item"><div class="lbl">Tiempo</div><div class="val">25–32<small>s</small></div></div>
+      <div class="ref-item"><div class="lbl">Presión</div><div class="val">9<small>bar</small></div></div>
+      <div class="ref-item"><div class="lbl">Temp</div><div class="val">93<small>°C</small></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const state = {
+  grind: 5, dose: 18, press: 9, temp: 93,
+  roast: 'medium',
+  origin: 'none',
+  calibShots: [],
+  mode: 'quick',
+  grinder: { name: '', unit: 'clicks', min: 0, max: 80, step: 1 },
+};
+
+/* ===== MODE / GRINDER CALIBRATION ===== */
+function loadGrinderPrefs() {
+  try {
+    const raw = localStorage.getItem('espresso-lab.grinder');
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p === 'object') Object.assign(state.grinder, p);
+    }
+    const m = localStorage.getItem('espresso-lab.mode');
+    if (m === 'calib' || m === 'quick') state.mode = m;
+  } catch (e) { /* ignore */ }
+}
+function saveGrinderPrefs() {
+  try {
+    localStorage.setItem('espresso-lab.grinder', JSON.stringify(state.grinder));
+    localStorage.setItem('espresso-lab.mode', state.mode);
+  } catch (e) { /* ignore */ }
+}
+
+/* Map user's grinder reading -> internal 1..10 scale used by the model */
+function grindToInternal(v) {
+  if (state.mode !== 'calib') return v;
+  const g = state.grinder;
+  const min = Number(g.min), max = Number(g.max);
+  if (!isFinite(min) || !isFinite(max) || max <= min) return 5;
+  const clamped = Math.max(min, Math.min(max, v));
+  return 1 + 9 * (clamped - min) / (max - min);
+}
+
+function applyMode() {
+  const slider = document.getElementById('grind');
+  const display = document.getElementById('grindV');
+  const unit = document.getElementById('grindUnit');
+  const ticks = document.getElementById('grindTicks');
+  const info = document.getElementById('modeInfo');
+  const cfg = document.getElementById('calibConfig');
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === state.mode);
+  });
+
+  if (state.mode === 'calib') {
+    cfg.classList.add('show');
+    const g = state.grinder;
+    const min = Number(g.min), max = Number(g.max);
+    const step = Number(g.step) > 0 ? Number(g.step) : 1;
+    const valid = isFinite(min) && isFinite(max) && max > min;
+    if (valid) {
+      slider.min = min;
+      slider.max = max;
+      slider.step = step;
+      // keep current grind inside the new range; default to ~middle of espresso zone (lower third)
+      if (state.grind < min || state.grind > max) {
+        state.grind = min + (max - min) * 0.4;
+      }
+      slider.value = state.grind;
+      const unitLabel = (g.unit || '').trim() || 'u';
+      display.textContent = (step >= 1 ? state.grind.toFixed(0) : state.grind.toFixed(1));
+      unit.textContent = ' ' + unitLabel;
+      const mid = min + (max - min) / 2;
+      ticks.innerHTML = `<span>${min} fino</span><span>${(step >= 1 ? mid.toFixed(0) : mid.toFixed(1))}</span><span>${max} grueso</span>`;
+      info.innerHTML = `<b>Modo Calibrado:</b> usando la escala de <b>${(g.name || 'tu molino').replace(/</g,'&lt;')}</b> (${min}–${max} ${unitLabel}). El modelo normaliza internamente a 1–10 para predecir.`;
+    } else {
+      info.innerHTML = '<b>Modo Calibrado:</b> completa <b>Mín</b> y <b>Máx</b> arriba para usar la escala de tu molino. Mientras tanto, el slider sigue en 1–10.';
+    }
+  } else {
+    cfg.classList.remove('show');
+    slider.min = 1;
+    slider.max = 10;
+    slider.step = 0.1;
+    if (state.grind < 1 || state.grind > 10) state.grind = 5;
+    slider.value = state.grind;
+    display.textContent = state.grind.toFixed(1);
+    unit.textContent = '/10';
+    ticks.innerHTML = '<span>1 fino</span><span>5</span><span>10 grueso</span>';
+    info.innerHTML = '<b>Modo Rápido:</b> la molienda va de 1 (fino) a 10 (grueso) como escala genérica. Sirve para entender el modelo, no para predecir con tu molino exacto.';
+  }
+  updatePredictor();
+  if (typeof applyCalibratorScale === 'function') applyCalibratorScale();
+}
+
+function populateCalibForm() {
+  const g = state.grinder;
+  document.getElementById('calibName').value = g.name || '';
+  document.getElementById('calibUnit').value = g.unit || '';
+  document.getElementById('calibStep').value = g.step || '';
+  document.getElementById('calibMin').value  = (g.min  ?? '').toString();
+  document.getElementById('calibMax').value  = (g.max  ?? '').toString();
+}
+
+function wireModeUI() {
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      state.mode = b.dataset.mode;
+      saveGrinderPrefs();
+      applyMode();
+    });
+  });
+  const ids = ['calibName','calibUnit','calibStep','calibMin','calibMax'];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => {
+      const g = state.grinder;
+      if (id === 'calibName') g.name = el.value;
+      else if (id === 'calibUnit') g.unit = el.value;
+      else if (id === 'calibStep') g.step = parseFloat(el.value);
+      else if (id === 'calibMin')  g.min  = parseFloat(el.value);
+      else if (id === 'calibMax')  g.max  = parseFloat(el.value);
+      saveGrinderPrefs();
+      if (state.mode === 'calib') applyMode();
+      if (typeof applyCalibratorScale === 'function') applyCalibratorScale();
+    });
+  });
+}
+
+/* TABS */
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('panel-' + t.dataset.tab).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (t.dataset.tab === 'flavors') setTimeout(drawFlavorChart, 60);
+    if (t.dataset.tab === 'calibrator' && state.calibShots.length >= 3) setTimeout(drawCalibChart, 60);
+  });
+});
+
+/* PREDICTOR */
+function predict(g, d, p, t) {
+  return 60 - 4.5 * g + 1.2 * d - 1.8 * p - 0.4 * (t - 93);
+}
+
+function updatePredictor() {
+  const gi = grindToInternal(state.grind);
+  const t = predict(gi, state.dose, state.press, state.temp);
+  const elT = document.getElementById('timeValue');
+  elT.textContent = t.toFixed(1);
+
+  const badge = document.getElementById('statusBadge');
+  const txt = document.getElementById('statusText');
+  const sug = document.getElementById('suggestion');
+  badge.classList.remove('ok','warn','bad');
+  elT.classList.remove('warn','bad');
+
+  let status, html;
+  // Translate "internal divisions" suggestions into the user's grinder units when calibrated
+  const divLabel = (state.mode === 'calib') ? ((state.grinder.unit || 'u').trim() || 'u') : 'divisiones';
+  const divFactor = (state.mode === 'calib')
+    ? (() => {
+        const min = Number(state.grinder.min), max = Number(state.grinder.max);
+        return (isFinite(min) && isFinite(max) && max > min) ? (max - min) / 9 : 1;
+      })()
+    : 1;
+  const fmtDiv = (n) => {
+    const v = Math.max(0.1, n * divFactor);
+    return (state.mode === 'calib' && divFactor >= 1) ? v.toFixed(0) : v.toFixed(1);
+  };
+  if (t >= 25 && t <= 32) {
+    status = 'ok';
+    txt.textContent = 'En rango óptimo';
+    html = '<span class="tag">tip</span><strong>Configuración dentro del rango SCA.</strong> Prueba el shot tal cual y evalúa el sabor.';
+  } else if (t < 25 && t >= 20) {
+    status = 'warn';
+    elT.classList.add('warn');
+    txt.textContent = 'Subextracción ligera';
+    html = `<span class="tag">ajuste</span>Cierra la molienda <strong>~${fmtDiv((25-t)/4.5)} ${divLabel}</strong> (más fino).`;
+  } else if (t > 32 && t <= 38) {
+    status = 'warn';
+    elT.classList.add('warn');
+    txt.textContent = 'Sobreextracción ligera';
+    html = `<span class="tag">ajuste</span>Abre la molienda <strong>~${fmtDiv((t-32)/4.5)} ${divLabel}</strong> (más grueso).`;
+  } else if (t < 20) {
+    status = 'bad';
+    elT.classList.add('bad');
+    txt.textContent = 'Demasiado rápido — agrio';
+    html = `<span class="tag">fix</span>Molienda mucho más fina. Cierra <strong>~${fmtDiv((28-t)/4.5)} ${divLabel}</strong>.`;
+  } else {
+    status = 'bad';
+    elT.classList.add('bad');
+    txt.textContent = 'Demasiado lento — amargo';
+    html = `<span class="tag">fix</span>Molienda mucho más gruesa. Abre <strong>~${fmtDiv((t-28)/4.5)} ${divLabel}</strong>.`;
+  }
+  badge.classList.add(status);
+  sug.innerHTML = html;
+
+  const pct = Math.max(0, Math.min(100, (t / 50) * 100));
+  document.getElementById('rangeMarker').style.left = pct + '%';
+}
+
+function bindSlider(id, key, fmt) {
+  const el = document.getElementById(id);
+  const display = document.getElementById(id + 'V');
+  el.addEventListener('input', () => {
+    state[key] = parseFloat(el.value);
+    if (id === 'grind' && state.mode === 'calib') {
+      const step = Number(state.grinder.step) > 0 ? Number(state.grinder.step) : 1;
+      display.textContent = (step >= 1 ? state[key].toFixed(0) : state[key].toFixed(1));
+    } else {
+      display.textContent = fmt(state[key]);
+    }
+    updatePredictor();
+  });
+}
+bindSlider('grind', 'grind', v => v.toFixed(1));
+bindSlider('dose', 'dose', v => v.toFixed(1));
+bindSlider('press', 'press', v => v.toFixed(1));
+bindSlider('temp', 'temp', v => Math.round(v));
+
+function resetSCA() {
+  state.dose = 18; state.press = 9; state.temp = 93;
+  if (state.mode === 'calib') {
+    const min = Number(state.grinder.min), max = Number(state.grinder.max);
+    if (isFinite(min) && isFinite(max) && max > min) {
+      state.grind = min + (max - min) * 0.4;
+    }
+  } else {
+    state.grind = 5;
+  }
+  document.getElementById('grind').value = state.grind;
+  document.getElementById('dose').value = 18;
+  document.getElementById('press').value = 9;
+  document.getElementById('temp').value = 93;
+  const step = Number(state.grinder.step) > 0 ? Number(state.grinder.step) : 1;
+  document.getElementById('grindV').textContent = (state.mode === 'calib')
+    ? (step >= 1 ? state.grind.toFixed(0) : state.grind.toFixed(1))
+    : state.grind.toFixed(1);
+  document.getElementById('doseV').textContent = '18.0';
+  document.getElementById('pressV').textContent = '9.0';
+  document.getElementById('tempV').textContent = '93';
+  updatePredictor();
+}
+loadGrinderPrefs();
+populateCalibForm();
+wireModeUI();
+applyMode();
+
+/* FLAVOR CHART */
+let flavorChart = null;
+
+/* Costa Rican specialty coffee origins — data from ICAFE, Cup of Excellence CR, and producer published profiles */
+const CR_ORIGINS = {
+  tarrazu: {
+    name: 'Don Cayito',
+    region: 'Tarrazú · Los Santos',
+    micro: 'San Marcos de Tarrazú',
+    alt: '1 700 – 1 900 m',
+    variety: 'Caturra',
+    process: 'Lavado (washed)',
+    producer: 'Cayito Vargas · Beneficio San Diego',
+    profile: 'Acidez cítrica brillante, notas a <em>limón</em>, <em>chocolate negro</em> y panela. Cuerpo medio, terminación limpia. SCA 87+ en Cup of Excellence (varias ediciones).',
+    mod: { acid: 1.40, sweet: 0.95, bitter: 0.90, sweetCenter: 28, sweetWidth: 5.0 }
+  },
+  lasLajas: {
+    name: 'Las Lajas — Perla Negra',
+    region: 'Sabanilla · Central Valley',
+    micro: 'Sabanilla de Alajuela',
+    alt: '1 450 – 1 600 m',
+    variety: 'Caturra / Catuaí',
+    process: 'Natural (anaeróbico, secado prolongado)',
+    producer: 'Francisca &amp; Óscar Chacón · pioneros del proceso natural en C.R.',
+    profile: 'Dulzor intenso, fruta madura (<em>fresa</em>, <em>uva</em>, <em>cacao</em>), acidez baja, cuerpo cremoso. Perfil documentado en ICAFE y SCA score 88–90.',
+    mod: { acid: 0.80, sweet: 1.30, bitter: 0.85, sweetCenter: 24, sweetWidth: 7.5 }
+  },
+  sonora: {
+    name: 'Hacienda Sonora',
+    region: 'Naranjo · West Valley',
+    micro: 'Naranjo de Alajuela',
+    alt: '1 200 – 1 400 m',
+    variety: 'Villa Sarchí (selección C.R.)',
+    process: 'Honey amarillo / rojo',
+    producer: 'Familia Guardia (Diego Guardia)',
+    profile: 'Balance miel y fruta de hueso (<em>durazno</em>, <em>manzana</em>), acidez moderada cítrica, cuerpo redondo. Finca con biomasa propia y SCA 86–88.',
+    mod: { acid: 1.05, sweet: 1.18, bitter: 0.95, sweetCenter: 26, sweetWidth: 6.8 }
+  }
+};
+
+function buildFlavorData() {
+  const xs = [];
+  for (let i = 3; i <= 45; i++) xs.push(i);
+  const roastMods = {
+    light:  { acid: 1.45, sweet: 0.75, bitter: 0.55, sweetCenter: 30, sweetWidth: 4.5 },
+    medium: { acid: 1.00, sweet: 1.00, bitter: 1.00, sweetCenter: 27, sweetWidth: 6.5 },
+    dark:   { acid: 0.55, sweet: 0.70, bitter: 1.40, sweetCenter: 22, sweetWidth: 5.0 },
+  };
+  const m = { ...roastMods[state.roast] };
+
+  // Apply Costa Rican origin modifiers (multiplicative for acid/sweet/bitter, blended for sweetCenter/Width)
+  const origin = CR_ORIGINS[state.origin];
+  if (origin) {
+    m.acid *= origin.mod.acid;
+    m.sweet *= origin.mod.sweet;
+    m.bitter *= origin.mod.bitter;
+    m.sweetCenter = (m.sweetCenter + origin.mod.sweetCenter) / 2;
+    m.sweetWidth = (m.sweetWidth + origin.mod.sweetWidth) / 2;
+  }
+
+  const acid = xs.map(t => m.acid * 100 * Math.exp(-Math.pow((t - 8) / 14, 2)) * (1 - 0.005*t));
+  const sweet = xs.map(t => m.sweet * 100 * Math.exp(-Math.pow((t - m.sweetCenter) / m.sweetWidth, 2)));
+  const bitter = xs.map(t => m.bitter * 100 / (1 + Math.exp(-(t - 28) / 4.5)));
+
+  return { xs, acid, sweet, bitter, sweetCenter: m.sweetCenter };
+}
+
+function updateOriginCard() {
+  const card = document.getElementById('originCard');
+  const o = CR_ORIGINS[state.origin];
+  if (!o) { card.classList.remove('show'); return; }
+  card.classList.add('show');
+  document.getElementById('ocName').textContent = o.name;
+  document.getElementById('ocRegion').textContent = o.region;
+  document.getElementById('ocAlt').textContent = o.alt;
+  document.getElementById('ocVariety').textContent = o.variety;
+  document.getElementById('ocProcess').textContent = o.process;
+  document.getElementById('ocProducer').innerHTML = o.producer;
+  document.getElementById('ocMicro').textContent = o.micro;
+  document.getElementById('ocProfile').innerHTML = o.profile;
+}
+
+function drawFlavorChart() {
+  const ctx = document.getElementById('flavorChart');
+  if (!ctx) return;
+  const d = buildFlavorData();
+  // Peak badge: tell the user whether the sweetness peak falls inside the SCA window
+  const badge = document.getElementById('peakBadge');
+  if (badge) {
+    const peak = d.sweetCenter;
+    const inZone = peak >= 25 && peak <= 32;
+    badge.classList.remove('in','out');
+    badge.classList.add(inZone ? 'in' : 'out');
+    const where = peak < 25 ? 'antes del rango SCA' : peak > 32 ? 'después del rango SCA' : 'dentro del rango SCA (25–32s)';
+    const advice = inZone
+      ? 'El sweet spot coincide con el tiempo objetivo. Apuntá a un shot en ~28s.'
+      : peak < 25
+        ? `Como el dulzor llega temprano (${peak.toFixed(1)}s), <b>cortá el shot antes</b> (~${Math.round(peak)}s) o probá un tueste más claro.`
+        : `El dulzor llega tarde (${peak.toFixed(1)}s). Necesitás <b>extender el shot</b> (~${Math.round(peak)}s) o moler más fino.`;
+    badge.innerHTML = `<span class="pb-tag">${inZone ? 'En zona' : 'Fuera de zona'}</span> Peak de dulzor a <b>${peak.toFixed(1)}s</b> — ${where}. ${advice}`;
+  }
+  if (flavorChart) flavorChart.destroy();
+  flavorChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: d.xs,
+      datasets: [
+        { label: 'Ácidos', data: d.acid, borderColor: '#ff5722', backgroundColor: 'rgba(255,87,34,0.08)', fill: true, tension: 0.4, pointRadius: 0, borderWidth: 2.5 },
+        { label: 'Dulzor', data: d.sweet, borderColor: '#00a86b', backgroundColor: 'rgba(0,168,107,0.10)', fill: true, tension: 0.4, pointRadius: 0, borderWidth: 2.5 },
+        { label: 'Amargor', data: d.bitter, borderColor: '#7c3aed', backgroundColor: 'rgba(124,58,237,0.08)', fill: true, tension: 0.4, pointRadius: 0, borderWidth: 2.5 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 350 },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0a0a0a', borderColor: '#0a0a0a', borderWidth: 1,
+          titleFont: { family: 'JetBrains Mono', size: 11 },
+          bodyFont: { family: 'Inter', size: 12 },
+          callbacks: {
+            title: items => 't = ' + items[0].label + 's',
+            label: ctx => ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(0)
+          }
+        }
+      },
+      scales: {
+        x: {
+          title: { display: true, text: 'Tiempo (s)', color: '#9a9a93', font: { family: 'JetBrains Mono', size: 10, weight: '600' } },
+          grid: { color: '#d6d5cf' },
+          border: { color: '#0a0a0a', width: 1.5 },
+          ticks: { color: '#9a9a93', font: { family: 'JetBrains Mono', size: 10 }, maxTicksLimit: 8 }
+        },
+        y: {
+          title: { display: true, text: 'Intensidad', color: '#9a9a93', font: { family: 'JetBrains Mono', size: 10, weight: '600' } },
+          grid: { color: '#d6d5cf' },
+          border: { color: '#0a0a0a', width: 1.5 },
+          ticks: { color: '#9a9a93', font: { family: 'JetBrains Mono', size: 10 } },
+          min: 0, max: 160
+        }
+      }
+    },
+    plugins: [{
+      id: 'zone',
+      beforeDatasetsDraw(chart) {
+        const { ctx, chartArea, scales } = chart;
+        const x1 = scales.x.getPixelForValue(25);
+        const x2 = scales.x.getPixelForValue(32);
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,232,0,0.20)';
+        ctx.fillRect(x1, chartArea.top, x2 - x1, chartArea.bottom - chartArea.top);
+        ctx.strokeStyle = '#0a0a0a';
+        ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x1, chartArea.top); ctx.lineTo(x1, chartArea.bottom); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x2, chartArea.top); ctx.lineTo(x2, chartArea.bottom); ctx.stroke();
+        ctx.setLineDash([]);
+        const xp = scales.x.getPixelForValue(d.sweetCenter);
+        ctx.strokeStyle = '#00a86b'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(xp, chartArea.top); ctx.lineTo(xp, chartArea.bottom); ctx.stroke();
+        ctx.fillStyle = '#0a0a0a';
+        ctx.font = 'bold 10px JetBrains Mono';
+        ctx.fillText('★ PEAK', xp + 4, chartArea.top + 14);
+        ctx.fillText('25-32s SCA', x1 + 4, chartArea.top + 14);
+        ctx.restore();
+      }
+    }]
+  });
+}
+
+document.getElementById('roastSel').addEventListener('click', e => {
+  if (!e.target.dataset.roast) return;
+  document.querySelectorAll('#roastSel .selector-btn').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  state.roast = e.target.dataset.roast;
+  drawFlavorChart();
+});
+document.getElementById('originSel').addEventListener('click', e => {
+  if (!e.target.dataset.origin) return;
+  document.querySelectorAll('#originSel .selector-btn').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  state.origin = e.target.dataset.origin;
+  updateOriginCard();
+  drawFlavorChart();
+});
+
+/* CALIBRATOR */
+let calibChart = null;
+let calibFit = null;
+
+/* Returns the grinder unit label and step formatter for the calibrator UI */
+function calibUnit() {
+  if (state.mode === 'calib') {
+    const u = (state.grinder.unit || '').trim() || 'u';
+    const step = Number(state.grinder.step) > 0 ? Number(state.grinder.step) : 1;
+    return { label: u, step, intLike: step >= 1 };
+  }
+  return { label: 'div', step: 0.1, intLike: false };
+}
+function calibFmtG(v) {
+  const u = calibUnit();
+  return u.intLike ? Number(v).toFixed(0) : Number(v).toFixed(1);
+}
+
+/* Re-applies grinder settings to the calibrator input + scale note. Re-renders the table. */
+function applyCalibratorScale() {
+  const note = document.getElementById('calibScaleNote');
+  const inp = document.getElementById('calGrind');
+  if (!note || !inp) return;
+  if (state.mode === 'calib') {
+    const g = state.grinder;
+    const min = Number(g.min), max = Number(g.max);
+    const u = calibUnit();
+    const valid = isFinite(min) && isFinite(max) && max > min;
+    if (valid) {
+      note.innerHTML = `Escala actual: <b>${(g.name || 'tu molino').replace(/</g,'&lt;')}</b> — ${min}–${max} ${u.label}. Ingresá los valores en tu unidad.`;
+      inp.min = min; inp.max = max; inp.step = u.step;
+      inp.placeholder = `Molienda (${u.label})`;
+    } else {
+      note.innerHTML = `Escala calibrada activa, pero falta <b>Mín/Máx</b>. Complétalos en el Predictor.`;
+    }
+  } else {
+    note.innerHTML = 'Escala actual: <b>1–10 genérica</b> — cambia a “Calibrado” en el Predictor para usar tu molino.';
+    inp.min = 1; inp.max = 10; inp.step = 0.1;
+    inp.placeholder = 'Molienda';
+  }
+  renderCalibTable();
+}
+
+function renderCalibTable() {
+  const body = document.getElementById('calibBody');
+  const u = calibUnit();
+  if (state.calibShots.length === 0) {
+    body.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:24px; font-family:Inter">Sin datos. Agrega tu primer shot.</td></tr>';
+    document.getElementById('calibResultCard').style.display = 'none';
+    return;
+  }
+  body.innerHTML = state.calibShots.map((s, i) =>
+    `<tr><td style="color:var(--muted)">${String(i+1).padStart(2,'0')}</td><td>${calibFmtG(s.g)} ${u.label}</td><td>${s.t.toFixed(1)}s</td><td><button class="del" onclick="removeCalib(${i})">×</button></td></tr>`
+  ).join('');
+  if (state.calibShots.length >= 3) {
+    calcRegression();
+    document.getElementById('calibResultCard').style.display = 'grid';
+    setTimeout(drawCalibChart, 60);
+  } else {
+    document.getElementById('calibResultCard').style.display = 'none';
+  }
+}
+
+function addCalibShot() {
+  const g = parseFloat(document.getElementById('calGrind').value);
+  const t = parseFloat(document.getElementById('calTime').value);
+  if (isNaN(g) || isNaN(t)) return;
+  state.calibShots.push({ g, t });
+  document.getElementById('calGrind').value = '';
+  document.getElementById('calTime').value = '';
+  document.getElementById('calGrind').focus();
+  renderCalibTable();
+}
+function removeCalib(i) { state.calibShots.splice(i, 1); renderCalibTable(); }
+function clearCalib() { state.calibShots = []; renderCalibTable(); }
+function loadDemoCalib() {
+  if (state.mode === 'calib') {
+    const g = state.grinder;
+    const min = Number(g.min), max = Number(g.max);
+    if (isFinite(min) && isFinite(max) && max > min) {
+      // Spread 6 demo points across the lower 60% of the user's range (typical espresso zone)
+      const a = min + (max - min) * 0.20;
+      const b = min + (max - min) * 0.75;
+      const step = Number(g.step) > 0 ? Number(g.step) : 1;
+      const round = v => step >= 1 ? Math.round(v) : Math.round(v * 10) / 10;
+      const pts = [];
+      const times = [42, 36, 30, 26, 22, 19];
+      for (let i = 0; i < 6; i++) {
+        const gv = round(a + (b - a) * i / 5);
+        pts.push({ g: gv, t: times[i] });
+      }
+      state.calibShots = pts;
+      renderCalibTable();
+      return;
+    }
+  }
+  state.calibShots = [
+    { g: 3.0, t: 42 }, { g: 4.0, t: 36 }, { g: 5.0, t: 30 },
+    { g: 6.0, t: 26 }, { g: 7.0, t: 22 }, { g: 8.0, t: 19 }
+  ];
+  renderCalibTable();
+}
+
+function calcRegression() {
+  const n = state.calibShots.length;
+  const sx = state.calibShots.reduce((a, s) => a + s.g, 0);
+  const sy = state.calibShots.reduce((a, s) => a + s.t, 0);
+  const sxy = state.calibShots.reduce((a, s) => a + s.g * s.t, 0);
+  const sxx = state.calibShots.reduce((a, s) => a + s.g * s.g, 0);
+  const slope = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+  const intercept = (sy - slope * sx) / n;
+  const meanY = sy / n;
+  const ssTot = state.calibShots.reduce((a, s) => a + Math.pow(s.t - meanY, 2), 0);
+  const ssRes = state.calibShots.reduce((a, s) => a + Math.pow(s.t - (slope * s.g + intercept), 2), 0);
+  const r2 = 1 - ssRes / ssTot;
+  calibFit = { slope, intercept, r2 };
+
+  const sign = slope >= 0 ? '+' : '−';
+  const u = calibUnit();
+  document.getElementById('formulaText').innerHTML =
+    `T = ${intercept.toFixed(1)} ${sign} ${Math.abs(slope).toFixed(2)} × Molienda(${u.label})`;
+  const direction = slope < 0 ? 'cierra (más fino)' : 'abre (más grueso)';
+  const r2Color = r2 > 0.85 ? 'var(--ok)' : r2 > 0.6 ? 'var(--warn)' : 'var(--bad)';
+  const r2Verdict = r2 > 0.85 ? 'Ajuste excelente.' : r2 > 0.6 ? 'Ajuste aceptable, agrega más shots.' : 'Ajuste pobre, revisa el tampeo.';
+  document.getElementById('formulaInterp').innerHTML =
+    `<strong>Cada ${u.label === 'div' ? 'división' : u.label.replace(/s$/,'')} del molino mueve ${Math.abs(slope).toFixed(1)}s.</strong> ` +
+    `Si tu shot va lento, ${direction} la molienda. ` +
+    `R² = <strong style="color:${r2Color}">${r2.toFixed(3)}</strong> — ${r2Verdict}`;
+}
+
+function drawCalibChart() {
+  const ctx = document.getElementById('calibChart');
+  if (!ctx || !calibFit) return;
+  const u = calibUnit();
+  const span = Math.max(...state.calibShots.map(s => s.g)) - Math.min(...state.calibShots.map(s => s.g));
+  const pad = Math.max(0.5, span * 0.05);
+  const minG = Math.min(...state.calibShots.map(s => s.g)) - pad;
+  const maxG = Math.max(...state.calibShots.map(s => s.g)) + pad;
+  const lineData = [
+    { x: minG, y: calibFit.slope * minG + calibFit.intercept },
+    { x: maxG, y: calibFit.slope * maxG + calibFit.intercept }
+  ];
+  if (calibChart) calibChart.destroy();
+  calibChart = new Chart(ctx, {
+    type: 'scatter',
+    data: {
+      datasets: [
+        {
+          label: 'Tus shots',
+          data: state.calibShots.map(s => ({ x: s.g, y: s.t })),
+          backgroundColor: '#ffe800',
+          borderColor: '#0a0a0a',
+          borderWidth: 1.5,
+          pointRadius: 7, pointHoverRadius: 9, pointStyle: 'rect'
+        },
+        {
+          label: 'Regresión',
+          type: 'line',
+          data: lineData,
+          borderColor: '#0a0a0a', borderWidth: 1.5,
+          borderDash: [5, 4], pointRadius: 0, fill: false
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: '#0a0a0a', font: { family: 'JetBrains Mono', size: 11, weight: '600' }, usePointStyle: true } },
+        tooltip: { backgroundColor: '#0a0a0a', borderColor: '#0a0a0a', borderWidth: 1 }
+      },
+      scales: {
+        x: {
+          title: { display: true, text: `Molienda (${u.label})`, color: '#9a9a93', font: { family: 'JetBrains Mono', size: 10, weight: '600' } },
+          grid: { color: '#d6d5cf' },
+          border: { color: '#0a0a0a', width: 1.5 },
+          ticks: { color: '#9a9a93', font: { family: 'JetBrains Mono', size: 10 } }
+        },
+        y: {
+          title: { display: true, text: 'Tiempo (s)', color: '#9a9a93', font: { family: 'JetBrains Mono', size: 10, weight: '600' } },
+          grid: { color: '#d6d5cf' },
+          border: { color: '#0a0a0a', width: 1.5 },
+          ticks: { color: '#9a9a93', font: { family: 'JetBrains Mono', size: 10 } }
+        }
+      }
+    }
+  });
+}
+
+/* FACTORIAL */
+function buildFactorial() {
+  const grid = document.getElementById('factorialGrid');
+  if (!grid) return;
+  let html = '';
+  for (let r = 0; r < 6; r++) {
+    for (let c = 0; c < 5; c++) {
+      html += `<div class="factorial-cell filled">${c+1}</div>`;
+    }
+  }
+  grid.innerHTML = html;
+}
+buildFactorial();
+
+/* MODAL */
+function openModal() { document.getElementById('modal').classList.add('open'); }
+function closeModalIfBackdrop(e) {
+  if (e.target.id === 'modal') document.getElementById('modal').classList.remove('open');
+}
+</script>
+</body>
+</html>
